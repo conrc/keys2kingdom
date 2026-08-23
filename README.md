@@ -1,4 +1,6 @@
-# Keys2Kingdom
+# Keys to the Kingdom
+
+![A medieval woodcut of a peasant handing the keys to the kingdom to a trusted agent](assets/keys-to-the-kingdom-hero.png)
 
 Keys2Kingdom lets a local browser agent sign in without putting the username or password in the agent conversation.
 
