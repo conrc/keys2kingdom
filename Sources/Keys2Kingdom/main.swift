@@ -4,6 +4,7 @@ import Security
 
 private let keychainService = "com.keys2kingdom.credentials"
 private let maxMessageSize = 65_536
+private let allowedChromeCaller = "chrome-extension://gfongbgapmkmeffkdbfjfpchabmhdfaj/"
 
 private struct AllowedSite {
     let name: String
@@ -129,7 +130,7 @@ private func printUsage() -> Never {
 }
 
 let arguments = Array(CommandLine.arguments.dropFirst())
-if arguments.isEmpty { runNativeHost() }
+if arguments.isEmpty || arguments.first == allowedChromeCaller { runNativeHost() }
 guard arguments.count == 2 else { printUsage() }
 
 let command = arguments[0]

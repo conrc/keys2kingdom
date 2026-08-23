@@ -1,6 +1,7 @@
 import {spawn} from "node:child_process";
 
 const hostPath = process.argv[2];
+const callerOrigin = process.argv[3];
 if (!hostPath) {
   console.error("usage: node verify-native-host.mjs <host-path>");
   process.exit(2);
@@ -8,7 +9,7 @@ if (!hostPath) {
 
 function callHost(message) {
   return new Promise((resolve, reject) => {
-    const child = spawn(hostPath, [], {stdio: ["pipe", "pipe", "ignore"]});
+    const child = spawn(hostPath, callerOrigin ? [callerOrigin] : [], {stdio: ["pipe", "pipe", "ignore"]});
     const chunks = [];
     child.stdout.on("data", (chunk) => chunks.push(chunk));
     child.on("error", reject);
