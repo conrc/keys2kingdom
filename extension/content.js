@@ -1,15 +1,3 @@
-const pageRules = [
-  {
-    site: "proof",
-    origin: "http://127.0.0.1:18765",
-    username: "#username",
-    password: "#password",
-    form: "#login"
-  }
-];
-
-const rule = pageRules.find((candidate) => candidate.origin === location.origin);
-
 function setInputValue(input, value) {
   const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
   setter?.call(input, value);
@@ -17,7 +5,13 @@ function setInputValue(input, value) {
   input.dispatchEvent(new Event("change", {bubbles: true}));
 }
 
-if (rule) {
+async function start() {
+  const response = await fetch(chrome.runtime.getURL("profile.json"), {cache: "no-store"});
+  if (!response.ok) return;
+  const profile = await response.json();
+  const rule = profile?.sites?.find((candidate) => candidate.origins?.includes(location.origin));
+  if (!rule) return;
+
   const button = document.createElement("button");
   button.id = "keys2kingdom-open";
   button.type = "button";
@@ -27,15 +21,15 @@ if (rule) {
   button.addEventListener("click", async () => {
     button.disabled = true;
     button.textContent = "Opening…";
-    const response = await chrome.runtime.sendMessage({action: "fill", site: rule.site});
-    if (response?.ok !== true) {
-      button.textContent = response?.reason === "missing" ? "Login not saved" : "Keys2Kingdom unavailable";
+    const result = await chrome.runtime.sendMessage({action: "fill", site: rule.id});
+    if (result?.ok !== true) {
+      button.textContent = result?.reason === "missing" ? "Login not saved" : "Keys2Kingdom unavailable";
       return;
     }
 
-    const username = document.querySelector(rule.username);
-    const password = document.querySelector(rule.password);
-    const form = document.querySelector(rule.form);
+    const username = document.querySelector(rule.usernameSelector);
+    const password = document.querySelector(rule.passwordSelector);
+    const form = document.querySelector(rule.formSelector);
     if (!(username instanceof HTMLInputElement)
         || !(password instanceof HTMLInputElement)
         || !(form instanceof HTMLFormElement)) {
@@ -43,11 +37,13 @@ if (rule) {
       return;
     }
 
-    setInputValue(username, response.username);
-    setInputValue(password, response.password);
+    setInputValue(username, result.username);
+    setInputValue(password, result.password);
     form.requestSubmit();
     button.textContent = "Opened";
   });
 
   document.documentElement.appendChild(button);
 }
+
+start().catch(() => {});

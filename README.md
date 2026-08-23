@@ -6,23 +6,25 @@ It is open source under the MIT license.
 
 It has two small parts:
 
-1. A Chrome extension adds an **Open with Keys2Kingdom** button only to approved login pages.
+1. A Chrome extension adds an **Open with Keys2Kingdom** button only to login pages approved by the calling app.
 2. A local helper reads that site's values from the macOS Keychain, fills the form, and submits it.
 
 The agent sees the button and the page after login. It does not receive a command for showing saved values.
 
-## Current state
+## Website rules belong to the caller
 
-Version 0.1 contains one harmless local proof site. Real sites are added one at a time only after their exact addresses and login forms are checked.
+K2K does not contain real website addresses or login-field details.
 
-The first live proof established that this works while the owning macOS user is in the background. It does not use screen control.
+The app using K2K supplies a small profile containing those details. K2K checks the profile and generates Chrome access for only those exact sites. Passwords and usernames never belong in the profile.
 
-## Install the local proof
+See [PROFILE.md](PROFILE.md) for the profile format. The repository includes a harmless localhost example only.
 
-Run:
+## Try the harmless proof
+
+Install K2K with the example profile:
 
 ```sh
-./scripts/install.sh
+./scripts/install.sh ./examples/proof-profile.json
 ```
 
 Then open `chrome://extensions`, turn on Developer mode, choose **Load unpacked**, and select:
@@ -48,9 +50,11 @@ Open `http://127.0.0.1:18765`, then click **Open with Keys2Kingdom**.
 ## Commands
 
 ```text
-k2k save <site>    Ask for a username and a hidden password, then save them locally.
-k2k remove <site>  Remove that site's two saved values.
-k2k status <site>  Report only whether both values exist.
+k2k validate-profile <file>  Check a caller-supplied profile without installing it.
+k2k install-profile <file>   Install a checked profile and generate exact Chrome access.
+k2k save <site>              Ask for a username and hidden password, then save them locally.
+k2k remove <site>            Remove that site's two saved values.
+k2k status <site>            Report only whether both values exist.
 ```
 
 There is deliberately no command for showing saved values.
@@ -59,17 +63,13 @@ There is deliberately no command for showing saved values.
 
 - Values stay in the local macOS Keychain and do not sync to iCloud.
 - They become available only after the owning user has logged into the Mac once after a restart.
-- Chrome may request values only for a site and address allowed in the helper.
-- The extension is allowed to run only on the same small list of sites.
+- Website rules come from the calling app, not K2K core.
+- Profiles must use exact HTTPS addresses. Plain HTTP is allowed only for localhost tests.
+- Wildcard website addresses are rejected.
+- Chrome access is generated from the checked profile and remains limited to those sites.
 - The helper writes no password or username to its output or logs.
 - The extension fills and submits login forms only. It does not perform account actions.
 
-## Adding a real site
+## Updating a caller profile
 
-Adding a site requires three matching changes:
-
-1. Add its exact address to `allowedSites` in the local helper.
-2. Add the same address to `extension/manifest.json`.
-3. Add a small page rule in `extension/content.js` for its login fields and sign-in button.
-
-Keep the rule specific. If the page changes, fail with **Form not recognized** instead of guessing.
+Run the installer again with the updated profile, then reload the unpacked extension in Chrome. K2K keeps the same extension identity and Keychain entries.
