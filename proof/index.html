@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>Keys2Kingdom Proof</title></head>
+  <body>
+    <main>
+      <h1>Keys2Kingdom Proof</h1>
+      <form id="login">
+        <label>Username <input id="username" autocomplete="username"></label>
+        <label>Password <input id="password" type="password" autocomplete="current-password"></label>
+        <button type="submit">Sign in</button>
+      </form>
+      <p id="result">WAITING</p>
+    </main>
+    <script>
+      document.querySelector("#login").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const username = document.querySelector("#username");
+        const password = document.querySelector("#password");
+        const ok = username.value.length > 0 && password.value.length > 0;
+        username.value = "";
+        password.value = "";
+        document.querySelector("#result").textContent = ok ? "KEYS2KINGDOM_PROOF_OK" : "KEYS2KINGDOM_PROOF_FAILED";
+      });
+    </script>
+  </body>
+</html>

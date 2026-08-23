@@ -1,0 +1,6 @@
+.build/
+module-cache/
+.DS_Store
+*.pem
+*.key
+proof-data/

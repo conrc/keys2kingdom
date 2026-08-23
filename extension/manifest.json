@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Keys2Kingdom",
+  "version": "0.1.0",
+  "description": "Opens approved login pages with values kept in the local macOS Keychain.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt0xfsLZe8cnsK+MCFunuSkirtCEsllZh/IaC7Jjy+xxFF1d6WR7SHtYDF/FI1IvraPAodEUHjErqAVmxc+ihfAe+qfTEtXDgLD2IzUWavGjkNgcrKreEMKsXdyEuH3SsewExJOTFL/UW0eT8opjKwG+Kg9jpQqIRU/kLHb/iFyTUvTqM3f7JAXVar2M2eACYL8zPNSCIYIvbMKxmqSy9zNgydanSwTq6hqnw7wzuSe2crkoj3XzjYNoAwhT/W+jjoGIoRknpz9yyy4rSs9NK75cbaTjD6opOIfB4Rb/GrSrfKa2t1YumekmITe23uBcd/e/1bpZ1XX9fSKOxnl5EbwIDAQAB",
+  "permissions": ["nativeMessaging"],
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://127.0.0.1/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
