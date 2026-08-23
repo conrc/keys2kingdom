@@ -12,6 +12,19 @@ async function start() {
   const rule = profile?.sites?.find((candidate) => candidate.origins?.includes(location.origin));
   if (!rule) return;
 
+  const usernames = document.querySelectorAll(rule.usernameSelector);
+  const passwords = document.querySelectorAll(rule.passwordSelector);
+  const forms = document.querySelectorAll(rule.formSelector);
+  if (usernames.length !== 1 || passwords.length !== 1 || forms.length !== 1) return;
+  const username = usernames[0];
+  const password = passwords[0];
+  const form = forms[0];
+  if (!(username instanceof HTMLInputElement)
+      || !(password instanceof HTMLInputElement)
+      || !(form instanceof HTMLFormElement)
+      || username.form !== form
+      || password.form !== form) return;
+
   const button = document.createElement("button");
   button.id = "keys2kingdom-open";
   button.type = "button";
@@ -24,16 +37,6 @@ async function start() {
     const result = await chrome.runtime.sendMessage({action: "fill", site: rule.id});
     if (result?.ok !== true) {
       button.textContent = result?.reason === "missing" ? "Login not saved" : "Keys2Kingdom unavailable";
-      return;
-    }
-
-    const username = document.querySelector(rule.usernameSelector);
-    const password = document.querySelector(rule.passwordSelector);
-    const form = document.querySelector(rule.formSelector);
-    if (!(username instanceof HTMLInputElement)
-        || !(password instanceof HTMLInputElement)
-        || !(form instanceof HTMLFormElement)) {
-      button.textContent = "Form not recognized";
       return;
     }
 

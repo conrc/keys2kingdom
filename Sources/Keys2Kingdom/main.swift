@@ -115,7 +115,8 @@ private func generatedManifest(for profile: Profile) throws -> Data {
         "content_scripts": [[
             "matches": matches,
             "js": ["content.js"],
-            "run_at": "document_idle"
+            "run_at": "document_idle",
+            "all_frames": true
         ]],
         "web_accessible_resources": [[
             "resources": ["profile.json"],

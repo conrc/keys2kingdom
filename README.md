@@ -11,6 +11,9 @@ It has two small parts:
 1. A Chrome extension adds an **Open with Keys2Kingdom** button only to login pages approved by the calling app.
 2. A local helper reads that site's values from the macOS Keychain, fills the form, and submits it.
 
+The button appears only when one approved username field, password field, and
+form are present together. Same-site login forms inside a page frame work too.
+
 The agent sees the button and the page after login. It does not receive a command for showing saved values.
 
 ## Website rules belong to the caller
